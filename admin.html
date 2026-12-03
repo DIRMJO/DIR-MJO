@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#08090b">
+  <title>Admin — Gammorph Production</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <style>
+    :root { --bg:#08090b; --panel:#101216; --panel2:#15191e; --text:#f2f3ee; --muted:#969b9d; --line:rgba(255,255,255,.12);
+      --lime:#c4ff42; --danger:#ff6b6b; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .wrap { width:min(860px, calc(100% - 28px)); margin:0 auto; padding:22px 0 90px; }
+    h1 { font-size:22px; margin:0 0 6px; }
+    h2 { font:500 12px var(--mono); letter-spacing:.14em; text-transform:uppercase; color:var(--lime); margin:0 0 14px; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; margin-top:18px; }
+    label { display:block; font:12px var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:12px 0 6px; }
+    input, textarea { width:100%; background:var(--bg); border:1px solid var(--line); color:var(--text); border-radius:10px; padding:12px; font:inherit; }
+    textarea { min-height:100px; resize:vertical; }
+    input:focus, textarea:focus { outline:2px solid var(--lime); border-color:transparent; }
+    button { font:inherit; cursor:pointer; border-radius:10px; border:1px solid var(--line); background:var(--panel2); color:var(--text); padding:10px 14px; }
+    button:hover:not(:disabled) { border-color:var(--lime); }
+    button:disabled { opacity:.4; cursor:default; }
+    .primary { background:var(--lime); color:#08090b; border-color:var(--lime); font-weight:600; }
+    .danger:hover:not(:disabled) { border-color:var(--danger); color:var(--danger); }
+    .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:14px; }
+    .spacer { flex:1; }
+    .top { position:sticky; top:0; z-index:10; background:rgba(8,9,11,.92); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
+    .top .in { width:min(860px, calc(100% - 28px)); margin:0 auto; padding:12px 0; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .brand { font-weight:700; letter-spacing:.04em; }
+    .brand span { color:var(--lime); }
+    .pill { font:11px var(--mono); letter-spacing:.08em; text-transform:uppercase; padding:5px 10px; border-radius:20px; border:1px solid var(--line); color:var(--muted); }
+    .pill.dirty { color:#08090b; background:#ffd24a; border-color:#ffd24a; }
+    .pill.ok { color:var(--lime); border-color:var(--lime); }
+    .vrow { display:grid; grid-template-columns:120px 1fr auto; gap:12px; align-items:center; padding:12px 0; border-top:1px solid var(--line); }
+    .vrow:first-child { border-top:0; }
+    .vrow img { width:120px; aspect-ratio:16/9; object-fit:cover; border-radius:8px; background:#000; display:block; }
+    .vrow h3 { margin:0 0 2px; font-size:15px; }
+    .vrow p { margin:0; color:var(--muted); font:12px var(--mono); }
+    .vbtn { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+    .vbtn button { padding:8px 10px; min-width:38px; }
+    @media (max-width:560px) { .vrow { grid-template-columns:96px 1fr; } .vrow img { width:96px; } .vbtn { grid-column:1 / -1; justify-content:flex-start; } }
+    .msg { margin-top:14px; padding:12px 14px; border-radius:10px; font-size:14px; border:1px solid var(--line); }
+    .msg.err { border-color:var(--danger); color:var(--danger); }
+    .msg.good { border-color:var(--lime); color:var(--lime); }
+    .hint { color:var(--muted); font-size:13px; margin:6px 0 0; }
+    .ok-t { color:var(--lime); } .bad-t { color:var(--danger); }
+    details { margin-top:16px; color:var(--muted); font-size:14px; }
+    details summary { cursor:pointer; color:var(--text); }
+    ol { padding-left:20px; } li { margin:4px 0; }
+    code { background:var(--bg); border:1px solid var(--line); padding:1px 6px; border-radius:6px; font:12px var(--mono); }
+    .preview { margin-top:10px; }
+    .preview img { width:240px; max-width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:10px; border:1px solid var(--line); background:#000; display:block; }
+    .linkrow { display:grid; grid-template-columns:1fr 2fr auto; gap:8px; margin-top:8px; }
+    @media (max-width:560px) { .linkrow { grid-template-columns:1fr; } }
+    .hide { display:none !important; }
+    a { color:var(--lime); }
+  </style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="login" class="wrap hide">
+  <h1>Gammorph <span style="color:var(--lime)">Admin</span></h1>
+  <p class="hint">Add videos and edit your site from your phone or computer. Nothing here is visible to visitors.</p>
+
+  <div class="card">
+    <h2>Connect to GitHub</h2>
+    <label for="repo">Repository (owner/name)</label>
+    <input id="repo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="gammorphproduction/gammorph-production">
+    <label for="branch">Branch</label>
+    <input id="branch" autocomplete="off" autocapitalize="off" spellcheck="false" value="main">
+    <label for="token">Access token</label>
+    <input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_...">
+    <div class="row"><button id="connect" class="primary" type="button">Connect</button></div>
+    <div id="loginMsg"></div>
+
+    <details>
+      <summary>How do I get a token? (one time, 2 minutes)</summary>
+      <ol>
+        <li>On github.com open <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>.</li>
+        <li>Name: <code>gammorph admin</code>. Expiration: 1 year.</li>
+        <li><b>Repository access → Only select repositories</b> → choose your site repository.</li>
+        <li><b>Permissions → Repository permissions → Contents → Read and write</b>.</li>
+        <li>Press <b>Generate token</b>, copy it (starts with <code>github_pat_</code>) and paste it above.</li>
+      </ol>
+      <p>The token is saved only in this browser. Anyone who has it can change your site, so never share it. You can delete it any time on GitHub.</p>
+    </details>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app" class="hide">
+  <div class="top"><div class="in">
+    <div class="brand">GAMMORPH <span>ADMIN</span></div>
+    <span id="status" class="pill ok">Saved</span>
+    <span class="spacer"></span>
+    <a id="viewSite" href="./" target="_blank" rel="noopener">View site ↗</a>
+    <button id="logout" type="button">Log out</button>
+    <button id="publish" class="primary" type="button">Publish changes</button>
+  </div></div>
+
+  <div class="wrap">
+    <div id="appMsg"></div>
+
+    <!-- VIDEOS -->
+    <div class="card">
+      <h2>Videos</h2>
+      <div id="vlist"></div>
+
+      <div id="vform" style="margin-top:18px; padding-top:6px; border-top:1px solid var(--line)">
+        <h2 id="vformTitle" style="margin-top:14px">Add a video</h2>
+        <label for="vUrl">YouTube link</label>
+        <input id="vUrl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://youtu.be/...">
+        <div id="vUrlNote" class="hint"></div>
+        <div id="vPrev" class="preview hide"><img alt=""></div>
+        <label for="vTitle">Title</label>
+        <input id="vTitle" autocomplete="off" placeholder="Netflix Film Look">
+        <label for="vSub">Small text under the title</label>
+        <input id="vSub" autocomplete="off" placeholder="Color grading / DaVinci Resolve">
+        <div class="row">
+          <button id="vSave" class="primary" type="button">Add video</button>
+          <button id="vCancel" class="hide" type="button">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SHOWREEL -->
+    <div class="card">
+      <h2>Showreel (big video)</h2>
+      <label for="srUrl">YouTube link</label>
+      <input id="srUrl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://youtu.be/...">
+      <div id="srNote" class="hint"></div>
+      <div id="srPrev" class="preview hide"><img alt=""></div>
+      <label for="srTitle">Title</label>
+      <input id="srTitle" autocomplete="off">
+      <label for="srSub">Small text</label>
+      <input id="srSub" autocomplete="off">
+    </div>
+
+    <!-- TEXT + CONTACT -->
+    <div class="card">
+      <h2>Text &amp; contact</h2>
+      <label for="hero">Intro text (under "Editor. Colorist. VFX Artist.")</label>
+      <textarea id="hero"></textarea>
+      <label for="email">Contact email</label>
+      <input id="email" type="email" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </div>
+
+    <!-- LINKS -->
+    <div class="card">
+      <h2>Links (shown at the bottom of the site)</h2>
+      <div id="links"></div>
+      <div class="row"><button id="addLink" type="button">+ Add link</button></div>
+      <p class="hint">Examples: YouTube, ArtStation, Instagram, Vimeo.</p>
+    </div>
+
+    <p class="hint" style="margin-top:22px">After you press <b>Publish changes</b>, the site updates in about 1–2 minutes.</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  var ID = /^[A-Za-z0-9_-]{11}$/;
+  var cfg = null, data = null, sha = null, dirty = false, editing = -1, busy = false;
+
+  /* ---------- helpers ---------- */
+  function parseYT(input) {
+    input = (input || '').trim();
+    if (ID.test(input)) return input;
+    var m = input.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/|\/v\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : null;
+  }
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === 'text') n.textContent = attrs[k]; else if (k === 'on') { Object.keys(attrs.on).forEach(function (ev) { n.addEventListener(ev, attrs.on[ev]); }); } else n.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) { n.appendChild(c); });
+    return n;
+  }
+  function flash(target, text, type) {
+    var box = $(target); box.innerHTML = '';
+    if (!text) return;
+    box.appendChild(el('div', { 'class': 'msg ' + (type || ''), text: text }));
+  }
+  function b64d(str) {
+    var bin = atob(str.replace(/\s/g, '')), arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(arr);
+  }
+  function b64e(str) {
+    var arr = new TextEncoder().encode(str), bin = '';
+    for (var i = 0; i < arr.length; i++) bin += String.fromCharCode(arr[i]);
+    return btoa(bin);
+  }
+  function thumb(id) { return 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'; }
+  function setDirty(v) {
+    dirty = v;
+    var p = $('#status');
+    p.className = 'pill ' + (v ? 'dirty' : 'ok');
+    p.textContent = v ? 'Unpublished changes' : 'Saved';
+  }
+  function normalize() {
+    if (!data || typeof data !== 'object') data = {};
+    data.site = data.site || {};
+    ['email', 'heroText', 'showreel', 'showreelTitle', 'showreelSubtitle'].forEach(function (k) { if (typeof data.site[k] !== 'string') data.site[k] = ''; });
+    if (!Array.isArray(data.site.links)) data.site.links = [];
+    if (!Array.isArray(data.videos)) data.videos = [];
+  }
+
+  /* ---------- GitHub API ---------- */
+  function gh(path, opt) {
+    opt = opt || {};
+    opt.headers = Object.assign({ 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + cfg.token, 'X-GitHub-Api-Version': '2022-11-28' }, opt.headers || {});
+    return fetch('https://api.github.com' + path, opt);
+  }
+  async function loadContent() {
+    var r = await gh('/repos/' + cfg.repo + '/contents/content.json?ref=' + encodeURIComponent(cfg.branch));
+    if (r.status === 401) throw new Error('The token is invalid or expired. Create a new one on GitHub.');
+    if (r.status === 404) {
+      var rr = await gh('/repos/' + cfg.repo);
+      if (!rr.ok) throw new Error('Repository "' + cfg.repo + '" was not found, or the token has no access to it.');
+      data = { site: {}, videos: [] }; sha = null; normalize(); return;
+    }
+    if (!r.ok) throw new Error('GitHub error ' + r.status + '. Try again in a moment.');
+    var j = await r.json();
+    data = JSON.parse(b64d(j.content)); sha = j.sha; normalize();
+  }
+  async function publish() {
+    var body = { message: 'Update site content (admin)', content: b64e(JSON.stringify(data, null, 2) + '\n'), branch: cfg.branch };
+    if (sha) body.sha = sha;
+    var r = await gh('/repos/' + cfg.repo + '/contents/content.json', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (r.status === 409 || r.status === 422) throw new Error('The content changed on GitHub since you opened this page. Reload the page and try again.');
+    if (r.status === 401 || r.status === 403 || r.status === 404) throw new Error('GitHub refused the save. Check that the token has "Contents: Read and write" for this repository.');
+    if (!r.ok) throw new Error('GitHub error ' + r.status + '. Try again in a moment.');
+    var j = await r.json(); sha = j.content.sha; setDirty(false);
+  }
+
+  /* ---------- videos ---------- */
+  function renderVideos() {
+    var box = $('#vlist'); box.innerHTML = '';
+    if (!data.videos.length) box.appendChild(el('p', { 'class': 'hint', text: 'No videos yet. Add the first one below.' }));
+    data.videos.forEach(function (v, i) {
+      var row = el('div', { 'class': 'vrow' }, [
+        el('img', { src: thumb(v.id), alt: '', loading: 'lazy' }),
+        el('div', {}, [el('h3', { text: v.title || '(no title)' }), el('p', { text: v.subtitle || '' })]),
+        el('div', { 'class': 'vbtn' }, [
+          el('button', { type: 'button', 'aria-label': 'Move up', text: '↑', on: { click: function () { move(i, -1); } } }),
+          el('button', { type: 'button', 'aria-label': 'Move down', text: '↓', on: { click: function () { move(i, 1); } } }),
+          el('button', { type: 'button', text: 'Edit', on: { click: function () { startEdit(i); } } }),
+          el('button', { type: 'button', 'class': 'danger', text: 'Delete', on: { click: function () { remove(i); } } })
+        ])
+      ]);
+      if (i === 0) row.querySelector('button[aria-label="Move up"]').disabled = true;
+      if (i === data.videos.length - 1) row.querySelector('button[aria-label="Move down"]').disabled = true;
+      box.appendChild(row);
+    });
+  }
+  function move(i, d) {
+    var j = i + d; if (j < 0 || j >= data.videos.length) return;
+    var t = data.videos[i]; data.videos[i] = data.videos[j]; data.videos[j] = t;
+    if (editing === i) editing = j; else if (editing === j) editing = i;
+    setDirty(true); renderVideos();
+  }
+  function remove(i) {
+    if (!confirm('Delete "' + (data.videos[i].title || 'this video') + '"?')) return;
+    data.videos.splice(i, 1);
+    if (editing === i) resetForm(); else if (editing > i) editing--;
+    setDirty(true); renderVideos();
+  }
+  function resetForm() {
+    editing = -1;
+    $('#vUrl').value = ''; $('#vTitle').value = ''; $('#vSub').value = '';
+    $('#vformTitle').textContent = 'Add a video'; $('#vSave').textContent = 'Add video'; $('#vCancel').classList.add('hide');
+    $('#vUrlNote').textContent = ''; $('#vPrev').classList.add('hide');
+  }
+  function startEdit(i) {
+    var v = data.videos[i]; editing = i;
+    $('#vUrl').value = 'https://youtu.be/' + v.id; $('#vTitle').value = v.title || ''; $('#vSub').value = v.subtitle || '';
+    $('#vformTitle').textContent = 'Edit video'; $('#vSave').textContent = 'Save changes'; $('#vCancel').classList.remove('hide');
+    showPreview('#vPrev', '#vUrlNote', v.id);
+    $('#vform').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function showPreview(prev, note, id) {
+    var p = $(prev), n = $(note);
+    if (id) { p.querySelector('img').src = thumb(id); p.classList.remove('hide'); n.textContent = '✓ Video found'; n.className = 'hint ok-t'; }
+    else { p.classList.add('hide'); n.textContent = $(prev === '#vPrev' ? '#vUrl' : '#srUrl').value.trim() ? '✗ This does not look like a YouTube link' : ''; n.className = 'hint bad-t'; }
+  }
+  async function autoTitle(id, titleSel) {
+    try {
+      var t = $(titleSel); if (t.value.trim()) return;
+      var r = await fetch('https://www.youtube.com/oembed?url=' + encodeURIComponent('https://youtu.be/' + id) + '&format=json');
+      if (!r.ok) return;
+      var j = await r.json();
+      if (j && j.title && !t.value.trim()) t.value = j.title;
+    } catch (e) { /* optional nicety, ignore */ }
+  }
+  function saveVideo() {
+    var id = parseYT($('#vUrl').value), title = $('#vTitle').value.trim(), sub = $('#vSub').value.trim();
+    if (!id) { flash('#appMsg', 'Paste a valid YouTube link first.', 'err'); return; }
+    if (!title) { flash('#appMsg', 'Please write a title for the video.', 'err'); return; }
+    flash('#appMsg', '');
+    var v = { id: id, title: title, subtitle: sub };
+    if (editing >= 0) data.videos[editing] = v; else data.videos.push(v);
+    setDirty(true); renderVideos(); resetForm();
+  }
+
+  /* ---------- showreel, text, links ---------- */
+  function fillSettings() {
+    var s = data.site;
+    $('#srUrl').value = s.showreel ? 'https://youtu.be/' + s.showreel : '';
+    $('#srTitle').value = s.showreelTitle; $('#srSub').value = s.showreelSubtitle;
+    $('#hero').value = s.heroText; $('#email').value = s.email;
+    showPreview('#srPrev', '#srNote', s.showreel && ID.test(s.showreel) ? s.showreel : null);
+    renderLinks();
+  }
+  function renderLinks() {
+    var box = $('#links'); box.innerHTML = '';
+    data.site.links.forEach(function (l, i) {
+      var label = el('input', { placeholder: 'Name', value: l.label || '', 'aria-label': 'Link name', autocomplete: 'off', on: { input: function (e) { l.label = e.target.value; setDirty(true); } } });
+      var url = el('input', { placeholder: 'https://...', value: l.url || '', type: 'url', inputmode: 'url', 'aria-label': 'Link address', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', on: { input: function (e) { l.url = e.target.value.trim(); setDirty(true); } } });
+      var del = el('button', { type: 'button', 'class': 'danger', text: 'Remove', on: { click: function () { data.site.links.splice(i, 1); setDirty(true); renderLinks(); } } });
+      box.appendChild(el('div', { 'class': 'linkrow' }, [label, url, del]));
+    });
+    if (!data.site.links.length) box.appendChild(el('p', { 'class': 'hint', text: 'No links yet.' }));
+  }
+  function validateBeforePublish() {
+    var s = data.site;
+    if (s.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.email)) return 'The contact email does not look right.';
+    for (var i = 0; i < s.links.length; i++) {
+      var l = s.links[i];
+      if (!l.label && !l.url) { s.links.splice(i, 1); i--; continue; }
+      if (l.url && !/^https?:\/\//i.test(l.url)) l.url = 'https://' + l.url;
+      if (!l.url) return 'Every link needs an address (https://...).';
+    }
+    return '';
+  }
+
+  /* ---------- screens ---------- */
+  function showApp() {
+    $('#login').classList.add('hide'); $('#app').classList.remove('hide');
+    $('#viewSite').href = location.pathname.replace(/admin\.html$/, '') || './';
+    renderVideos(); fillSettings(); resetForm(); setDirty(false);
+  }
+  function showLogin(msg) {
+    $('#app').classList.add('hide'); $('#login').classList.remove('hide');
+    flash('#loginMsg', msg || '', msg ? 'err' : '');
+  }
+  function guessRepo() {
+    var host = location.hostname, m = host.match(/^([^.]+)\.github\.io$/);
+    if (!m) return '';
+    var seg = location.pathname.split('/')[1];
+    return m[1] + '/' + (seg && !/\.html$/.test(seg) ? seg : host);
+  }
+  async function connect(fromSaved) {
+    if (busy) return; busy = true;
+    var btn = $('#connect'); btn.disabled = true; btn.textContent = 'Connecting…';
+    try {
+      await loadContent();
+      localStorage.setItem('gm_admin', JSON.stringify(cfg));
+      showApp();
+    } catch (e) {
+      showLogin(e.message === 'Failed to fetch' ? 'No internet connection, or GitHub cannot be reached.' : e.message);
+    } finally { busy = false; btn.disabled = false; btn.textContent = 'Connect'; }
+  }
+
+  /* ---------- wire up ---------- */
+  $('#connect').addEventListener('click', function () {
+    var repo = $('#repo').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/$/, '');
+    var token = $('#token').value.trim(), branch = $('#branch').value.trim() || 'main';
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) { flash('#loginMsg', 'Write the repository as owner/name, for example gammorphproduction/gammorph-production.', 'err'); return; }
+    if (!token) { flash('#loginMsg', 'Paste your access token.', 'err'); return; }
+    flash('#loginMsg', ''); cfg = { repo: repo, branch: branch, token: token }; connect();
+  });
+  $('#logout').addEventListener('click', function () {
+    if (dirty && !confirm('You have unpublished changes. Log out anyway?')) return;
+    localStorage.removeItem('gm_admin'); dirty = false; location.reload();
+  });
+  $('#publish').addEventListener('click', async function () {
+    if (busy) return;
+    var problem = validateBeforePublish();
+    if (problem) { flash('#appMsg', problem, 'err'); return; }
+    busy = true; var b = $('#publish'); b.disabled = true; b.textContent = 'Publishing…'; flash('#appMsg', '');
+    try { await publish(); flash('#appMsg', 'Published ✓  The site will show the changes in about 1–2 minutes.', 'good'); renderLinks(); }
+    catch (e) { flash('#appMsg', e.message === 'Failed to fetch' ? 'No internet connection. Nothing was lost — try again.' : e.message, 'err'); }
+    finally { busy = false; b.disabled = false; b.textContent = 'Publish changes'; }
+  });
+
+  $('#vUrl').addEventListener('input', function () { var id = parseYT(this.value); showPreview('#vPrev', '#vUrlNote', id); if (id) autoTitle(id, '#vTitle'); });
+  $('#vSave').addEventListener('click', saveVideo);
+  $('#vCancel').addEventListener('click', resetForm);
+
+  $('#srUrl').addEventListener('input', function () {
+    var id = parseYT(this.value); showPreview('#srPrev', '#srNote', id);
+    if (id) { data.site.showreel = id; setDirty(true); }
+  });
+  $('#srTitle').addEventListener('input', function () { data.site.showreelTitle = this.value; setDirty(true); });
+  $('#srSub').addEventListener('input', function () { data.site.showreelSubtitle = this.value; setDirty(true); });
+  $('#hero').addEventListener('input', function () { data.site.heroText = this.value; setDirty(true); });
+  $('#email').addEventListener('input', function () { data.site.email = this.value.trim(); setDirty(true); });
+  $('#addLink').addEventListener('click', function () { data.site.links.push({ label: '', url: '' }); setDirty(true); renderLinks(); });
+
+  window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+  /* ---------- start ---------- */
+  $('#repo').value = guessRepo();
+  try { cfg = JSON.parse(localStorage.getItem('gm_admin') || 'null'); } catch (e) { cfg = null; }
+  if (cfg && cfg.token && cfg.repo) { $('#repo').value = cfg.repo; $('#branch').value = cfg.branch || 'main'; showLogin(''); connect(true); }
+  else showLogin('');
+})();
+</script>
+</body>
+</html>

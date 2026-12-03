@@ -1,0 +1,41 @@
+{
+  "site": {
+    "email": "josshvideoediting@gmail.com",
+    "heroText": "I cut, grade, and build the frame from the pixel up — narrative editing, color science, and CG worlds for film, commercial, and episodic work.",
+    "showreel": "QIiLgHWbhZU",
+    "showreelTitle": "Featured showreel — Gammorph Production",
+    "showreelSubtitle": "Editing / Color grading / Visual storytelling",
+    "links": [
+      {
+        "label": "YouTube",
+        "url": "https://www.youtube.com/channel/UCVct5-aPueu2VxSIe2VcHoQ"
+      },
+      {
+        "label": "ArtStation",
+        "url": "https://gammorphproduction.artstation.com/"
+      }
+    ]
+  },
+  "videos": [
+    {
+      "id": "9wDDRjRlWl4",
+      "title": "Netflix Film Look",
+      "subtitle": "Color grading / DaVinci Resolve"
+    },
+    {
+      "id": "1kD7M1CMSEg",
+      "title": "Hollywood Film Look",
+      "subtitle": "Cinematic look / Color science"
+    },
+    {
+      "id": "__nQC_SeuSU",
+      "title": "The Power of Color Grading",
+      "subtitle": "Film look / Cinematic look"
+    },
+    {
+      "id": "QIiLgHWbhZU",
+      "title": "Cinematic Showreel",
+      "subtitle": "Selected work / Post-production"
+    }
+  ]
+}
